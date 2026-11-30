@@ -8,6 +8,26 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
+    *, *::before, *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+input, select, textarea, button, .row, .grid, .flex {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .row, .grid, .flex, [class*="row"], [class*="grid"] {
+    flex-wrap: wrap;
+    grid-template-columns: 1fr;
+  }
+}
     :root {
       --bg-main: #16181d;
       --bg-card: #21242b;
