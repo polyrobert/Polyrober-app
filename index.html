@@ -471,57 +471,27 @@ input, select, textarea, button, .row, .grid, .flex {
 
     render();
   </script>
-  <script type="module">
-  import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
-  import { db } from "./firebase-config.js";
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-  const STORAGE_KEY_NAME = "polyrobert_data_v1";
-  const SENT_KEY = "polyrobert_synced_orders_v1";
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyByHsfz_KZrAGk5YbHrJfJS9m9pbuotyQs",
+  authDomain: "polymorp-app.firebaseapp.com",
+  projectId: "polymorp-app",
+  storageBucket: "polymorp-app.firebasestorage.app",
+  messagingSenderId: "152956714195",
+  appId: "1:152956714195:web:bc161870140a6126c56826",
+  measurementId: "G-2ZKBJSP877"
+};
 
-  function getSentIds() {
-    try {
-      return JSON.parse(localStorage.getItem(SENT_KEY) || "[]");
-    } catch {
-      return [];
-    }
-  }
-
-  function markSent(id) {
-    const ids = getSentIds();
-    if (!ids.includes(id)) {
-      ids.push(id);
-      localStorage.setItem(SENT_KEY, JSON.stringify(ids));
-    }
-  }
-
-  async function syncOrdersToFirestore() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY_NAME);
-      if (!raw) return;
-
-      const parsed = JSON.parse(raw);
-      const orders = Array.isArray(parsed.orders) ? parsed.orders : [];
-      const sentIds = getSentIds();
-
-      for (let i = 0; i < orders.length; i++) {
-        const order = orders[i];
-        const orderKey = String(order.id ?? order.orderId ?? `${i}_${JSON.stringify(order)}`);
-        if (sentIds.includes(orderKey)) continue;
-
-        await addDoc(collection(db, "orders"), {
-          ...order,
-          syncedFrom: "index.html",
-          createdAt: serverTimestamp()
-        });
-        markSent(orderKey);
-      }
-    } catch (err) {
-      console.error("Firestore sync error:", err);
-    }
-  }
-
-  window.addEventListener("load", syncOrdersToFirestore);
-  setInterval(syncOrdersToFirestore, 2000);
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 </script>
 </body>
 </html>
