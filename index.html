@@ -471,5 +471,57 @@ input, select, textarea, button, .row, .grid, .flex {
 
     render();
   </script>
+  <script type="module">
+  import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+  import { db } from "./firebase-config.js";
+
+  const STORAGE_KEY_NAME = "polyrobert_data_v1";
+  const SENT_KEY = "polyrobert_synced_orders_v1";
+
+  function getSentIds() {
+    try {
+      return JSON.parse(localStorage.getItem(SENT_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function markSent(id) {
+    const ids = getSentIds();
+    if (!ids.includes(id)) {
+      ids.push(id);
+      localStorage.setItem(SENT_KEY, JSON.stringify(ids));
+    }
+  }
+
+  async function syncOrdersToFirestore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_NAME);
+      if (!raw) return;
+
+      const parsed = JSON.parse(raw);
+      const orders = Array.isArray(parsed.orders) ? parsed.orders : [];
+      const sentIds = getSentIds();
+
+      for (let i = 0; i < orders.length; i++) {
+        const order = orders[i];
+        const orderKey = String(order.id ?? order.orderId ?? `${i}_${JSON.stringify(order)}`);
+        if (sentIds.includes(orderKey)) continue;
+
+        await addDoc(collection(db, "orders"), {
+          ...order,
+          syncedFrom: "index.html",
+          createdAt: serverTimestamp()
+        });
+        markSent(orderKey);
+      }
+    } catch (err) {
+      console.error("Firestore sync error:", err);
+    }
+  }
+
+  window.addEventListener("load", syncOrdersToFirestore);
+  setInterval(syncOrdersToFirestore, 2000);
+</script>
 </body>
 </html>
