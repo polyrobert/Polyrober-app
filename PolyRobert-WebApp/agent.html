@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f97316" />
+  <title>PolyRobert - لوحة تحكم الوكيل</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg-main: #14161b;
+      --bg-card: #1f232b;
+      --bg-input: #171a20;
+      --border-subtle: #323846;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #eab308;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 16px; }
+    .lock-box {
+      margin-top: 48px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .title { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .sub { font-size: 0.82rem; color: var(--text-muted); }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+    input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--accent);
+      color: #111317;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-ok { background: var(--success); color: #0c1610; border: none; border-radius: 9px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
+    .btn-no { background: var(--danger); color: #fff; border: none; border-radius: 9px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
+    .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 9px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    .order-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .order-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge-p { color: var(--warning); }
+    .badge-a { color: var(--success); }
+    .badge-r { color: var(--danger); }
+    .msg { font-size: 0.84rem; font-weight: 700; color: #86efac; display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="lockScreen" class="lock-box">
+      <div class="title">PolyRobert • دخول الوكيل</div>
+      <div class="sub">أدخل رمز PIN للوصول إلى لوحة التحكم</div>
+      <div class="field">
+        <label for="pinInput">رمز PIN</label>
+        <input type="password" id="pinInput" maxlength="8" placeholder="••••" />
+      </div>
+      <button class="btn" id="unlockBtn" type="button">فتح اللوحة</button>
+      <div id="pinErr" style="color:#fca5a5;font-size:0.84rem;display:none;">رمز PIN غير صحيح.</div>
+    </div>
+
+    <div id="dashboard" style="display:none;flex-direction:column;gap:16px;">
+      <header class="topbar">
+        <div>
+          <div class="title">لوحة تحكم الوكيل • PolyRobert</div>
+          <div class="sub" id="liveBalanceText">الرصيد الحالي للاعب: 0 ل.س</div>
+        </div>
+        <div class="actions">
+          <button class="btn-ghost" id="backPlayerBtn" type="button">واجهة اللاعب</button>
+          <button class="btn-ghost" id="lockBtn" type="button">قفل</button>
+        </div>
+      </header>
+
+      <div id="statusMsg" class="msg"></div>
+
+      <section class="card">
+        <div class="order-head"><span>الطلبات الواردة</span></div>
+        <div id="agentOrdersList"></div>
+      </section>
+
+      <section class="card">
+        <div class="order-head"><span>إدارة الحساب والرصيد والإعدادات</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="setUsername">اسم الحساب</label>
+            <input type="text" id="setUsername" />
+          </div>
+          <div class="field">
+            <label for="setPassword">كلمة السر</label>
+            <input type="text" id="setPassword" />
+          </div>
+          <div class="field">
+            <label for="setBalance">الرصيد المتاح (ل.س)</label>
+            <input type="number" id="setBalance" step="any" />
+          </div>
+          <div class="field">
+            <label for="setMin">الحد الأدنى للمعاملة (ل.س)</label>
+            <input type="number" id="setMin" min="1" step="any" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="setShamcash">كود شام كاش</label>
+          <input type="text" id="setShamcash" />
+        </div>
+        <button class="btn" id="saveSettingsBtn" type="button">حفظ التعديلات</button>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const PIN_CODE = "5737";
+    const STORAGE_KEY = "polyrobert_data_v1";
+    const DEFAULT_STATE = {
+      credentials: { username: "", password: "" },
+      balance: 0,
+      minAmount: 200,
+      shamcashCode: "fb189e6b75580a3a7edf548cc5435a68",
+      orders: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          credentials: { ...DEFAULT_STATE.credentials, ...(parsed.credentials || {}) },
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(st) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    }
+
+    let state = loadState();
+
+    function notify(text) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.style.display = "block";
+    }
+
+    function unlock() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === PIN_CODE) {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("dashboard").style.display = "flex";
+        document.getElementById("pinErr").style.display = "none";
+        renderAgent();
+      } else {
+        document.getElementById("pinErr").style.display = "block";
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", unlock);
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("lockScreen").style.display = "flex";
+    });
+
+    document.getElementById("backPlayerBtn").addEventListener("click", () => {
+      window.location.href = "./index.html";
+    });
+
+    function renderAgent() {
+      state = loadState();
+      const bal = Number(state.balance || 0);
+      document.getElementById("liveBalanceText").textContent = `الرصيد الحالي للاعب: ${bal.toLocaleString("ar-SY")} ل.س`;
+      document.getElementById("setUsername").value = state.credentials.username || "";
+      document.getElementById("setPassword").value = state.credentials.password || "";
+      document.getElementById("setBalance").value = bal;
+      document.getElementById("setMin").value = Number(state.minAmount || 200);
+      document.getElementById("setShamcash").value = state.shamcashCode || "fb189e6b75580a3a7edf548cc5435a68";
+
+      const box = document.getElementById("agentOrdersList");
+      if (!state.orders.length) {
+        box.innerHTML = '<p style="color:var(--text-muted);font-size:0.86rem;">لا توجد طلبات حالياً.</p>';
+        return;
+      }
+
+      box.innerHTML = state.orders.map(o => {
+        const badgeClass = o.status === "مؤكد" ? "badge-a" : (o.status === "مرفوض" ? "badge-r" : "badge-p");
+        let detailsHtml = "";
+        if (o.type === "إنشاء حساب") {
+          detailsHtml = `
+            <div class="grid-2">
+              <div class="field">
+                <label>اسم الحساب</label>
+                <input type="text" id="u_${o.id}" value="${o.requestedUsername || ""}" />
+              </div>
+              <div class="field">
+                <label>كلمة السر</label>
+                <input type="text" id="p_${o.id}" value="${o.requestedPassword || ""}" />
+              </div>
+            </div>
+          `;
+        } else if (o.type === "إيداع شام كاش") {
+          detailsHtml = `<div style="font-size:0.86rem;color:var(--text-muted);">المبلغ: <strong style="color:var(--text-main);">${Number(o.amount || 0).toLocaleString("ar-SY")} ل.س</strong> • رقم العملية: <strong style="color:#fed7aa;">${o.txId || "-"}</strong></div>`;
+        } else {
+          detailsHtml = `<div style="font-size:0.86rem;color:var(--text-muted);">اسم الحساب: <strong style="color:var(--text-main);">${o.accountUsername || "-"}</strong> • المبلغ: <strong style="color:var(--text-main);">${Number(o.amount || 0).toLocaleString("ar-SY")} ل.س</strong></div>`;
+        }
+
+        return `
+          <div class="order-card">
+            <div class="order-head">
+              <span>#${o.id} • ${o.type}</span>
+              <span class="${badgeClass}">${o.status}</span>
+            </div>
+            ${detailsHtml}
+            <div class="actions">
+              <button class="btn-ok" onclick="decideOrder('${o.id}', 'approve')">تأكيد</button>
+              <button class="btn-no" onclick="decideOrder('${o.id}', 'reject')">رفض</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.decideOrder = function(orderId, action) {
+      state = loadState();
+      const idx = state.orders.findIndex(item => item.id === orderId);
+      if (idx === -1) return;
+      const order = state.orders[idx];
+
+      if (action === "approve") {
+        if (order.type === "إنشاء حساب") {
+          const uEl = document.getElementById(`u_${orderId}`);
+          const pEl = document.getElementById(`p_${orderId}`);
+          const finalU = uEl ? uEl.value.trim() : (order.requestedUsername || "");
+          const finalP = pEl ? pEl.value.trim() : (order.requestedPassword || "");
+          if (finalU) state.credentials.username = finalU;
+          if (finalP) state.credentials.password = finalP;
+          order.requestedUsername = finalU;
+          order.requestedPassword = finalP;
+        } else if (order.type === "إيداع شام كاش" && order.status !== "مؤكد") {
+          state.balance = Number(state.balance || 0) + Number(order.amount || 0);
+        } else if (order.type === "سحب رصيد" && order.status !== "مؤكد") {
+          const amt = Number(order.amount || 0);
+          if (amt > Number(state.balance || 0)) {
+            return notify("رصيد اللاعب غير كافٍ لتأكيد السحب.");
+          }
+          state.balance = Number(state.balance || 0) - amt;
+        }
+        order.status = "مؤكد";
+        notify(`تم تأكيد الطلب #${orderId}.`);
+      } else {
+        order.status = "مرفوض";
+        notify(`تم رفض الطلب #${orderId}.`);
+      }
+
+      saveState(state);
+      renderAgent();
+    };
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      state = loadState();
+      state.credentials.username = document.getElementById("setUsername").value.trim();
+      state.credentials.password = document.getElementById("setPassword").value;
+      state.balance = Number(document.getElementById("setBalance").value) || 0;
+      state.minAmount = Number(document.getElementById("setMin").value) || 200;
+      state.shamcashCode = document.getElementById("setShamcash").value.trim() || "fb189e6b75580a3a7edf548cc5435a68";
+      saveState(state);
+      renderAgent();
+      notify("تم حفظ إعدادات الحساب والرصيد.");
+    });
+
+    window.addEventListener("storage", renderAgent);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
