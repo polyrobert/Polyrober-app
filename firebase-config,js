@@ -1,0 +1,15 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSy6yHsfz_KZrAGK5YbHrjfJS9m9pbuptyQs",
+  authDomain: "polymorp-app.firebaseapp.com",
+  projectId: "polymorp-app",
+  storageBucket: "polymorp-app.firebasestorage.app",
+  messagingSenderId: "152956714195",
+  appId: "1:162956714195:web:bc161870140a6126c56826",
+  measurementId: "G-22KBJSP877"
+};
+
+const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app);
