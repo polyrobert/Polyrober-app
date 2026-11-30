@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f97316" />
+  <title>PolyRobert - بوابة اللاعبين</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg-main: #16181d;
+      --bg-card: #21242b;
+      --bg-input: #1a1d23;
+      --border-subtle: #343944;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #eab308;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header {
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .brand-title { font-size: 1.4rem; font-weight: 800; color: var(--accent); letter-spacing: 0.4px; }
+    .brand-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+    .balance-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .balance-label { font-size: 0.75rem; color: var(--text-muted); }
+    .balance-val { font-size: 1.05rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-orange { border-color: var(--accent); }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; justify-content: space-between; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; }
+    input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text-main);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--accent); }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn {
+      background: var(--accent);
+      color: #111317;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .shamcash-code-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: #fed7aa;
+    }
+    .hint { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; }
+    .toast {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: none;
+    }
+    .toast.ok { display: block; background: rgba(34, 197, 94, 0.16); border: 1px solid var(--success); color: #86efac; }
+    .toast.err { display: block; background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fca5a5; }
+    .order-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .order-top { display: flex; justify-content: space-between; font-weight: 700; }
+    .status-pending { color: var(--warning); }
+    .status-approved { color: var(--success); }
+    .status-rejected { color: var(--danger); }
+    .footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      padding: 8px 0 18px;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div>
+        <div class="brand-title">PolyRobert</div>
+        <div class="brand-sub">إدارة الحسابات والإيداع والسحب</div>
+      </div>
+      <div class="balance-box">
+        <div class="balance-label">الرصيد المتاح</div>
+        <div class="balance-val" id="availableBalance">0 ل.س</div>
+      </div>
+    </header>
+
+    <div id="toast" class="toast"></div>
+
+    <section class="card card-orange">
+      <div class="card-title">بيانات الحساب</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="accUsername">اسم الحساب</label>
+          <input type="text" id="accUsername" placeholder="أدخل اسم الحساب" />
+        </div>
+        <div class="field">
+          <label for="accPassword">كلمة السر</label>
+          <input type="password" id="accPassword" placeholder="أدخل كلمة السر" />
+        </div>
+      </div>
+      <button class="btn-outline" id="saveCredsBtn" type="button">حفظ بيانات الحساب</button>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="newAcc" type="button">إنشاء حساب</button>
+      <button class="tab-btn" data-tab="deposit" type="button">إيداع شام كاش</button>
+      <button class="tab-btn" data-tab="withdraw" type="button">سحب رصيد</button>
+    </nav>
+
+    <section class="card" id="panel-newAcc">
+      <div class="card-title">طلب إنشاء حساب جديد</div>
+      <div class="field">
+        <label for="reqUsername">اسم الحساب المطلوب</label>
+        <input type="text" id="reqUsername" placeholder="مثال: omar_player" />
+      </div>
+      <div class="field">
+        <label for="reqPassword">كلمة السر المقترحة</label>
+        <input type="text" id="reqPassword" placeholder="اختر كلمة سر مناسبة" />
+      </div>
+      <p class="hint">سيتم إرسال الطلب للمراجعة وتأكيد الحساب وإرساله لك.</p>
+      <button class="btn" id="submitNewAccBtn" type="button">إرسال طلب إنشاء الحساب</button>
+    </section>
+
+    <section class="card" id="panel-deposit" style="display:none;">
+      <div class="card-title">إيداع رصيد عبر شام كاش</div>
+      <div class="shamcash-code-box">
+        <span id="shamcashCodeText">fb189e6b75580a3a7edf548cc5435a68</span>
+        <button class="btn-outline" id="copyShamBtn" type="button">نسخ</button>
+      </div>
+      <div class="field">
+        <label for="depAmount">المبلغ (ليرة سورية)</label>
+        <input type="number" id="depAmount" min="200" step="any" placeholder="الحد الأدنى 200 ل.س" />
+      </div>
+      <div class="field">
+        <label for="depTxId">رقم عملية تحويل شام كاش</label>
+        <input type="text" id="depTxId" placeholder="أدخل رقم العملية لتأكيد التحويل" />
+      </div>
+      <p class="hint" id="minHint">الحد الأدنى للمعاملة: 200 ليرة سورية، ولا يوجد حد أعلى.</p>
+      <button class="btn" id="submitDepositBtn" type="button">إرسال طلب الإيداع</button>
+    </section>
+
+    <section class="card" id="panel-withdraw" style="display:none;">
+      <div class="card-title">طلب سحب رصيد</div>
+      <div class="field">
+        <label for="wdUsername">اسم الحساب</label>
+        <input type="text" id="wdUsername" placeholder="أدخل اسم الحساب" />
+      </div>
+      <div class="field">
+        <label for="wdAmount">المبلغ المراد سحبه (ليرة سورية)</label>
+        <input type="number" id="wdAmount" min="200" step="any" placeholder="الحد الأدنى 200 ل.س" />
+      </div>
+      <button class="btn" id="submitWithdrawBtn" type="button">إرسال طلب السحب</button>
+    </section>
+
+    <section class="card">
+      <div class="card-title">سجل الطلبات</div>
+      <div id="ordersList"></div>
+    </section>
+
+    <footer class="footer" id="footerBadge">PolyRobert • v2.4</footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "polyrobert_data_v1";
+    const DEFAULT_STATE = {
+      credentials: { username: "", password: "" },
+      balance: 0,
+      minAmount: 200,
+      shamcashCode: "fb189e6b75580a3a7edf548cc5435a68",
+      orders: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          credentials: { ...DEFAULT_STATE.credentials, ...(parsed.credentials || {}) },
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(st) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    }
+
+    let state = loadState();
+
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + type;
+    }
+
+    function formatSYP(val) {
+      const num = Number(val) || 0;
+      return `${num.toLocaleString("ar-SY")} ل.س`;
+    }
+
+    function render() {
+      state = loadState();
+      document.getElementById("availableBalance").textContent = formatSYP(state.balance);
+      document.getElementById("accUsername").value = state.credentials.username || "";
+      document.getElementById("accPassword").value = state.credentials.password || "";
+      if (!document.getElementById("wdUsername").value && state.credentials.username) {
+        document.getElementById("wdUsername").value = state.credentials.username;
+      }
+      document.getElementById("shamcashCodeText").textContent = state.shamcashCode || "fb189e6b75580a3a7edf548cc5435a68";
+      const minVal = Number(state.minAmount) || 200;
+      document.getElementById("depAmount").min = minVal;
+      document.getElementById("depAmount").placeholder = `الحد الأدنى ${minVal} ل.س`;
+      document.getElementById("wdAmount").min = minVal;
+      document.getElementById("wdAmount").placeholder = `الحد الأدنى ${minVal} ل.س`;
+      document.getElementById("minHint").textContent = `الحد الأدنى للمعاملة: ${minVal} ليرة سورية، ولا يوجد حد أعلى.`;
+
+      const listEl = document.getElementById("ordersList");
+      if (!state.orders.length) {
+        listEl.innerHTML = '<p class="hint">لا توجد طلبات مسجلة حالياً.</p>';
+        return;
+      }
+      listEl.innerHTML = state.orders.map(o => {
+        const stClass = o.status === "مؤكد" ? "status-approved" : (o.status === "مرفوض" ? "status-rejected" : "status-pending");
+        const extra = o.type === "إيداع شام كاش"
+          ? `المبلغ: ${formatSYP(o.amount)} | رقم العملية: ${o.txId || "-"}`
+          : (o.type === "سحب رصيد"
+            ? `الحساب: ${o.accountUsername || "-"} | المبلغ: ${formatSYP(o.amount)}`
+            : `الحساب المطلوب: ${o.requestedUsername || "-"}`);
+        return `
+          <div class="order-item">
+            <div class="order-top">
+              <span>#${o.id} • ${o.type}</span>
+              <span class="${stClass}">${o.status}</span>
+            </div>
+            <div class="hint">${extra}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("panel-newAcc").style.display = tab === "newAcc" ? "flex" : "none";
+        document.getElementById("panel-deposit").style.display = tab === "deposit" ? "flex" : "none";
+        document.getElementById("panel-withdraw").style.display = tab === "withdraw" ? "flex" : "none";
+      });
+    });
+
+    document.getElementById("saveCredsBtn").addEventListener("click", () => {
+      const u = document.getElementById("accUsername").value.trim();
+      const p = document.getElementById("accPassword").value;
+      state.credentials = { username: u, password: p };
+      if (u && !document.getElementById("wdUsername").value) {
+        document.getElementById("wdUsername").value = u;
+      }
+      saveState(state);
+      showToast("تم حفظ بيانات الحساب بنجاح.", "ok");
+    });
+
+    document.getElementById("copyShamBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(state.shamcashCode);
+        showToast("تم نسخ كود شام كاش.", "ok");
+      } catch {
+        showToast("انسخ الكود يدوياً من الخانة المحددة.", "err");
+      }
+    });
+
+    function createOrder(orderObj) {
+      state.orders.unshift({
+        id: String(Date.now()).slice(-6),
+        status: "قيد الانتظار",
+        createdAt: new Date().toISOString(),
+        ...orderObj
+      });
+      saveState(state);
+      render();
+    }
+
+    document.getElementById("submitNewAccBtn").addEventListener("click", () => {
+      const reqU = document.getElementById("reqUsername").value.trim();
+      const reqP = document.getElementById("reqPassword").value.trim();
+      if (!reqU) return showToast("يرجى إدخال اسم الحساب المطلوب.", "err");
+      createOrder({
+        type: "إنشاء حساب",
+        requestedUsername: reqU,
+        requestedPassword: reqP
+      });
+      document.getElementById("reqUsername").value = "";
+      document.getElementById("reqPassword").value = "";
+      showToast("تم إرسال طلب إنشاء الحساب.", "ok");
+    });
+
+    document.getElementById("submitDepositBtn").addEventListener("click", () => {
+      const minVal = Number(state.minAmount) || 200;
+      const amt = Number(document.getElementById("depAmount").value);
+      const txId = document.getElementById("depTxId").value.trim();
+      if (!amt || amt < minVal) return showToast(`الحد الأدنى للإيداع ${minVal} ليرة سورية.`, "err");
+      if (!txId) return showToast("يرجى إدخال رقم عملية تحويل شام كاش.", "err");
+      createOrder({
+        type: "إيداع شام كاش",
+        amount: amt,
+        txId
+      });
+      document.getElementById("depAmount").value = "";
+      document.getElementById("depTxId").value = "";
+      showToast("تم إرسال طلب الإيداع بانتظار التأكيد.", "ok");
+    });
+
+    document.getElementById("submitWithdrawBtn").addEventListener("click", () => {
+      const minVal = Number(state.minAmount) || 200;
+      const accU = document.getElementById("wdUsername").value.trim();
+      const amt = Number(document.getElementById("wdAmount").value);
+      if (!accU) return showToast("يرجى إدخال اسم الحساب.", "err");
+      if (!amt || amt < minVal) return showToast(`الحد الأدنى للسحب ${minVal} ليرة سورية.`, "err");
+      if (amt > Number(state.balance || 0)) return showToast("المبلغ المطلوب يتجاوز الرصيد المتاح.", "err");
+      createOrder({
+        type: "سحب رصيد",
+        accountUsername: accU,
+        amount: amt
+      });
+      document.getElementById("wdAmount").value = "";
+      showToast("تم إرسال طلب السحب.", "ok");
+    });
+
+    let taps = 0;
+    document.getElementById("footerBadge").addEventListener("click", () => {
+      taps += 1;
+      if (taps >= 3) {
+        taps = 0;
+        window.location.href = "./agent.html";
+      }
+    });
+
+    window.addEventListener("storage", render);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    render();
+  </script>
+</body>
+</html>
